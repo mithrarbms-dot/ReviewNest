@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>ReviewNest-Restaurants</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: white;
+    color: #333;
+}
+
+header {
+    background: #263b36;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+nav {
+    background: #405b50;
+    padding: 15px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 15px;
+}
+
+.container {
+    width: 85%;
+    margin: auto;
+    padding: 20px;
+}
+
+h2 {
+    color: #263b36;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin: 15px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #ddd;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+button {
+    background: #263b36;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #527568;
+}
+
+.stars {
+    color: orange;
+    font-size: 20px;
+}
+
+.review {
+    background: #f4f1eb;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 6px;
+}
+
+footer {
+    background: #263b36;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>ReviewNest-Restaurants</h1>
+    <p>Discover. Review. Rate.</p>
+</header>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#search">Restaurants</a>
+    <a href="#add">Add Review</a>
+</nav>
+
+<div class="container" id="home">
+
+<h2>Welcome to ReviewNest!</h2>
+
+<p>
+Find restaurants, check customer ratings
+and share your dining experience.
+</p>
+
+<div class="card" id="search">
+
+<h2>Search Restaurants</h2>
+
+<select id="area" onchange="displayReviews()">
+    <option value="All">All Areas</option>
+    <option value="Ganapathy">Ganapathy</option>
+    <option value="Gandhipuram">Gandhipuram</option>
+    <option value="Peelamedu">Peelamedu</option>
+    <option value="RS Puram">RS Puram</option>
+</select>
+
+<input type="text" id="searchBox"
+placeholder="Search restaurant..."
+oninput="displayReviews()">
+
+<div id="results"></div>
+
+</div>
+
+<div class="card" id="add">
+
+<h2>Give Your Review</h2>
+
+<input type="text" id="username"
+placeholder="Enter your name">
+
+<input type="text" id="place"
+placeholder="Enter restaurant name">
+
+<select id="reviewArea">
+    <option value="Ganapathy">Ganapathy</option>
+    <option value="Gandhipuram">Gandhipuram</option>
+    <option value="Peelamedu">Peelamedu</option>
+    <option value="RS Puram">RS Puram</option>
+</select>
+
+<select id="rating">
+    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+    <option value="4">⭐⭐⭐⭐ Very Good</option>
+    <option value="3">⭐⭐⭐ Good</option>
+    <option value="2">⭐⭐ Average</option>
+    <option value="1">⭐ Poor</option>
+</select>
+
+<textarea id="comment"
+placeholder="Write your restaurant experience..."></textarea>
+
+<button onclick="addReview()">Submit Review</button>
+
+</div>
+</div>
+
+<footer>
+<p>© 2026 ReviewNest | Restaurant Review Website</p>
+</footer>
+
+<script>
+
+// Restaurant reviews
+
+let reviews = [
+
+    {
+        name: "ABC Restaurant",
+        area: "Ganapathy",
+        user: "Arun",
+        rating: 5,
+        comment: "Excellent food and service!"
+    },
+
+    {
+        name: "ABC Restaurant",
+        area: "Ganapathy",
+        user: "Priya",
+        rating: 4,
+        comment: "Nice atmosphere."
+    },
+
+    {
+        name: "Spice Garden",
+        area: "Gandhipuram",
+        user: "Sekar",
+        rating: 5,
+        comment: "Delicious food."
+    },
+
+    {
+        name: "Spice Garden",
+        area: "Gandhipuram",
+        user: "Anu",
+        rating: 4,
+        comment: "Good service."
+    },
+
+    {
+        name: "Food Palace",
+        area: "Peelamedu",
+        user: "Ravi",
+        rating: 4,
+        comment: "Good taste and quality."
+    },
+
+    {
+        name: "Royal Kitchen",
+        area: "RS Puram",
+        user: "Meena",
+        rating: 5,
+        comment: "Amazing dining experience."
+    },
+
+    {
+        name: "Green Leaf Restaurant",
+        area: "Ganapathy",
+        user: "Kannan",
+        rating: 4,
+        comment: "Good vegetarian food."
+    },
+
+    {
+        name: "Chennai Cafe",
+        area: "Peelamedu",
+        user: "Divya",
+        rating: 5,
+        comment: "Nice food and friendly staff."
+    },
+
+    {
+        name: "Hotel Anandha",
+        area: "Gandhipuram",
+        user: "Rahul",
+        rating: 3,
+        comment: "Average experience."
+    },
+
+    {
+        name: "Grill House",
+        area: "RS Puram",
+        user: "Sneha",
+        rating: 5,
+        comment: "Excellent grill items."
+    }
+
+];
+
+// Display restaurant reviews
+
+function displayReviews() {
+
+    let area = document.getElementById("area").value;
+
+    let search = document.getElementById("searchBox")
+    .value.toLowerCase();
+
+    let results = document.getElementById("results");
+
+    results.innerHTML = "";
+
+    let filtered = reviews.filter(function(r) {
+
+        return (area == "All" || r.area == area) &&
+        r.name.toLowerCase().includes(search);
+
+    });
+
+    let places = [...new Set(filtered.map(r => r.name))];
+
+    if (places.length == 0) {
+
+        results.innerHTML = "<p>No restaurants found.</p>";
+        return;
+
+    }
+
+    places.forEach(function(name) {
+
+        let list = filtered.filter(r => r.name == name);
+
+        let total = 0;
+
+        list.forEach(r => total += Number(r.rating));
+
+        let average = (total / list.length).toFixed(1);
+
+        let html = `
+        <div class="card">
+
+            <h3>${name}</h3>
+
+            <p>📍 ${list[0].area}</p>
+
+            <p class="stars">⭐ ${average}/5</p>
+
+            <p>${list.length} Customer Reviews</p>
+        `;
+
+        list.forEach(function(r) {
+
+            html += `
+            <div class="review">
+
+                <b>${r.user}</b>
+
+                <p>${"⭐".repeat(r.rating)}</p>
+
+                <p>${r.comment}</p>
+
+            </div>
+            `;
+
+        });
+
+        html += "</div>";
+
+        results.innerHTML += html;
+
+    });
+
+}
+
+// Add a new review
+
+function addReview() {
+
+    let user = document.getElementById("username").value.trim();
+
+    let place = document.getElementById("place").value.trim();
+
+    let area = document.getElementById("reviewArea").value;
+
+    let rating = Number(document.getElementById("rating").value);
+
+    let comment = document.getElementById("comment").value.trim();
+
+    if (user == "" || place == "" || comment == "") {
+
+        alert("Please fill all the details!");
+        return;
+
+    }
+
+    reviews.push({
+
+        name: place,
+        area: area,
+        user: user,
+        rating: rating,
+        comment: comment
+
+    });
+
+    alert("Your review submitted successfully!");
+
+    document.getElementById("username").value = "";
+
+    document.getElementById("place").value = "";
+
+    document.getElementById("comment").value = "";
+
+    document.getElementById("area").value = "All";
+
+    document.getElementById("searchBox").value = "";
+
+    displayReviews();
+
+}
+
+// Show reviews when page opens
+
+displayReviews();
+
+</script>
+
+</body>
+</html>
